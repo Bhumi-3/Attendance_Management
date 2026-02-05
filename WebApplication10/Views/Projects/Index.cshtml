@@ -1,0 +1,47 @@
+﻿@using System.Security.Claims
+@model IEnumerable<WebApplication10.Models.Project>
+
+@{
+    var roleId = User.FindFirst("RoleId")?.Value;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Project Management</h2>
+    @if (roleId == "1")
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Create New Project</a>
+    }
+</div>
+
+<table class="table table-hover bg-white shadow-sm rounded">
+    <thead class="table-light">
+        <tr>
+            <th>Code</th>
+            <th>Project Name</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ProjectCode</td>
+                <td><strong>@item.ProjectName</strong></td>
+                <td>@item.Description</td>
+                <td>
+                    <div class="btn-group">
+                        <a asp-action="Details" asp-route-id="@item.ProjectId" class="btn btn-sm btn-outline-info">View</a>
+
+                        @if (roleId == "1")
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.ProjectId" class="btn btn-sm btn-outline-warning">Edit</a>
+                            <a asp-action="AssignEmployee" asp-route-id="@item.ProjectId" class="btn btn-sm btn-primary">Assign</a>
+                            <a asp-action="Delete" asp-route-id="@item.ProjectId" class="btn btn-sm btn-outline-danger">Delete</a>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

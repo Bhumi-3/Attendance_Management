@@ -1,0 +1,57 @@
+﻿@model IEnumerable<WebApplication10.Models.LeaveBalance>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Leave Balances";
+    var viewerRoleClaim = User.FindFirst("RoleId")?.Value;
+    int viewerRole = !string.IsNullOrEmpty(viewerRoleClaim) ? int.Parse(viewerRoleClaim) : 3;
+}
+
+<h1>Leave Balances</h1>
+
+@if (viewerRole == 1)
+{
+    <p><a asp-action="Create" class="btn btn-primary">Add Manual Credit</a></p>
+}
+@* Add this at the top of your TeamPending view *@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Team Pending Requests</h1>
+    <a asp-action="TeamReport" class="btn btn-outline-success">
+        <i class="bi bi-file-earmark-bar-graph"></i> View Leave Usage Report
+    </a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>@Html.DisplayNameFor(model => model.Year) / @Html.DisplayNameFor(model => model.Month)</th>
+            <th>Total Entitlement</th>
+            <th>Used</th>
+            <th>Remaining</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Employee.FirstName @item.Employee.LastName</td>
+            <td>@item.Year / @item.Month</td>
+            <td>@item.AnnualLeaveCount</td>
+            <td>@item.UsedLeaveCount</td>
+            <td>
+                @* Calculate remaining leaves on the fly *@
+                <strong>@(item.AnnualLeaveCount - item.UsedLeaveCount)</strong>
+            </td>
+            <td>
+                @if (viewerRole == 1)
+                {
+                    <a asp-action="Edit" asp-route-id="@item.BalanceId">Edit</a> @:|
+                    <a asp-action="Delete" asp-route-id="@item.BalanceId">Delete</a> @:|
+                }
+                <a asp-action="Details" asp-route-id="@item.BalanceId">Details</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

@@ -1,0 +1,71 @@
+﻿@model IEnumerable<WebApplication10.Models.LeaveRequest>
+
+@{
+    ViewData["Title"] = "Team Pending Requests";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Team Pending Requests</h1>
+    <a asp-action="TeamReport" class="btn btn-outline-success">
+        <i class="bi bi-file-earmark-bar-graph"></i> View Leave Usage Report
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Employee</th>
+                <th>Leave Type</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Total Days</th>
+                <th>Comments</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var totalDays = item.EndDate.DayNumber - item.StartDate.DayNumber + 1;
+                <tr>
+                    <td>
+                        <strong>@item.Employee.FirstName @item.Employee.LastName</strong><br />
+                        <small class="text-muted">ID: @item.EmployeeId</small>
+                    </td>
+                    <td>@item.LeaveType</td>
+                    <td>@item.StartDate.ToShortDateString()</td>
+                    <td>@item.EndDate.ToShortDateString()</td>
+                    <td><span class="badge bg-primary">@totalDays Days</span></td>
+                    <td>@item.Comments</td>
+                    <td>
+                        <div class="d-flex justify-content-center gap-2">
+                            @* Form to Approve *@
+                            <form asp-action="ProcessRequest" method="post">
+                                <input type="hidden" name="id" value="@item.LeaveId" />
+                                <input type="hidden" name="decision" value="Approve" />
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+
+                            @* Form to Reject *@
+                            <form asp-action="ProcessRequest" method="post">
+                                <input type="hidden" name="id" value="@item.LeaveId" />
+                                <input type="hidden" name="decision" value="Reject" />
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">
+                        No pending leave requests found for your team.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

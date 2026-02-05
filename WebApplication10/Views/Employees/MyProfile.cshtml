@@ -1,0 +1,61 @@
+﻿@model WebApplication10.Models.Employee
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-white text-primary d-flex justify-content-center align-items-center" style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: bold;">
+                            @Model.FirstName[0]@Model.LastName[0]
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="mb-0">@Model.FirstName @Model.LastName</h3>
+                            <span class="badge bg-light text-primary">Grade: @Model.Grade</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label class="text-muted small text-uppercase fw-bold">Employee ID</label>
+                            <p class="fs-5">#@Model.EmployeeId</p>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="text-muted small text-uppercase fw-bold">Email Address</label>
+                            <p class="fs-5">@Model.Email</p>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="text-muted small text-uppercase fw-bold">Reporting Manager</label>
+                            <p class="fs-5">@(Model.Manager?.FirstName ?? "N/A") @Model.Manager?.LastName</p>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="text-muted small text-uppercase fw-bold">Account Status</label>
+                            <p>
+                                @if (Model.IsActive == true)
+                                {
+                                    <span class="text-success fw-bold">● Active</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger fw-bold">● Inactive</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-end">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary me-2">Back</a>
+                        <a asp-action="Edit" asp-route-id="@Model.EmployeeId" class="btn btn-primary">Update Info</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

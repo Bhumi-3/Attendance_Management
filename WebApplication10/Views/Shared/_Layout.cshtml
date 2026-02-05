@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Attendance System</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --brand-700: #0F5EC8;
+            --brand-600: #1E88E5;
+            --brand-500: #2196F3;
+            --brand-200: #E3F2FD;
+            --bg-100: #F4F7FC;
+            --text-900: #0B132B;
+            --text-700: #324054;
+            --text-500: #5D6A7C;
+            --card: #FFFFFF;
+            --border: #E0E6EF;
+        }
+
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: var(--bg-100);
+            margin: 0;
+        }
+
+        /* TOP NAV */
+        .navbar-pro {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--brand-600) !important;
+        }
+
+        .nav-link {
+            font-weight: 600;
+            color: var(--text-700) !important;
+            margin-left: 1rem;
+        }
+
+            .nav-link:hover {
+                color: var(--brand-600) !important;
+            }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            background: #ffffff;
+            border-right: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+            .sidebar a {
+                display: block;
+                padding: 14px 20px;
+                font-weight: 600;
+                color: var(--text-700);
+                text-decoration: none;
+                border-left: 4px solid transparent;
+            }
+
+                .sidebar a:hover,
+                .sidebar a.active {
+                    background: var(--brand-200);
+                    border-left: 4px solid var(--brand-600);
+                    color: var(--brand-700);
+                }
+
+        /* MAIN CONTENT */
+        .content-wrapper {
+            margin-left: 260px;
+            margin-top: 30px;
+            background: var(--card);
+            border-radius: 14px;
+            padding: 32px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        /* FOOTER */
+        footer.footer {
+            margin-left: 260px;
+            margin-top: 40px;
+            padding: 14px;
+            text-align: center;
+            font-size: 0.9rem;
+            background: white;
+            border-top: 1px solid var(--border);
+            color: var(--text-500);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP NAVBAR -->
+    <nav class="navbar navbar-expand-sm navbar-pro fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                Attendance System
+            </a>
+
+            <div class="d-flex">
+                <a class="nav-link" asp-controller="Employees" asp-action="MyProfile">My Profile</a>
+                <a class="nav-link" asp-controller="Account" asp-action="Logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SIDEBAR MENU -->
+    <div class="sidebar">
+        @using System.Security.Claims
+        @{
+            // Fetch RoleId from Claims
+            var roleIdClaim = User.FindFirst("RoleId")?.Value;
+            int roleId = !string.IsNullOrEmpty(roleIdClaim) ? int.Parse(roleIdClaim) : 3; // Default to Employee (3)
+        }
+
+        <a asp-controller="Attendances" asp-action="Dashboard">📊 Dashboard</a>
+        <a asp-controller="LeaveBalances" asp-action="Index">💰 My Leave Balance</a>
+        <a asp-controller="LeaveRequests" asp-action="ApplyLeave">✍️ Apply for Leave</a>
+
+        @if (roleId == 2)
+        {
+            <div class="px-4 py-2 small text-muted fw-bold">MANAGER TOOLS</div>
+            <a asp-controller="LeaveRequests" asp-action="TeamPending">⏳ Team Requests</a>
+            <a asp-controller="LeaveRequests" asp-action="TeamReport">📈 Leave Usage Report</a>
+        }
+
+        @if (roleId == 1)
+        {
+            <div class="px-4 py-2 small text-muted fw-bold">ADMIN PANEL</div>
+            <a asp-controller="Employees" asp-action="Index">👥 Employee Management</a>
+            <a asp-controller="LeaveRequests" asp-action="TeamPending">📋 All Pending Leaves</a>
+            <a asp-controller="LeaveBalances" asp-action="Create">➕ Manual Credit</a>
+        }
+
+        <hr />
+        <a asp-controller="Attendances" asp-action="Index">🕒 Attendance Logs</a>
+        <a asp-controller="Projects" asp-action="Index">🏢 Project Info</a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content-wrapper">
+        @RenderBody()
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        © 2026 - Attendance Management System • All Rights Reserved
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

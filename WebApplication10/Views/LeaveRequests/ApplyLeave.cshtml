@@ -1,0 +1,67 @@
+﻿@model WebApplication10.Models.LeaveRequest
+@{
+    ViewData["Title"] = "Apply for Leave";
+    var balance = ViewBag.Balance as WebApplication10.Models.LeaveBalance;
+}
+
+<h2>Apply for Leave</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h5 class="card-title">Available Balance</h5>
+                <h2 class="display-4 text-primary">@(balance?.AnnualLeaveCount - balance?.UsedLeaveCount)</h2>
+                <p class="text-muted">Days Remaining</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="ApplyLeave">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="StartDate" class="form-label">Start Date</label>
+                    <input asp-for="StartDate" type="date" class="form-control" />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="EndDate" class="form-label">End Date</label>
+                    <input asp-for="EndDate" type="date" class="form-control" />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LeaveType" class="form-label">Leave Type</label>
+                <select asp-for="LeaveType" class="form-select">
+                    <option value="Sick">Sick Leave</option>
+                    <option value="Casual">Casual Leave</option>
+                    <option value="Vacation">Vacation</option>
+                </select>
+                <span asp-validation-for="LeaveType" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Comments" class="form-label">Reason/Comments</label>
+                <textarea asp-for="Comments" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Comments" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+                <a asp-controller="LeaveBalances" asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

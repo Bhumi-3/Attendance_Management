@@ -1,0 +1,81 @@
+﻿@model IEnumerable<WebApplication10.Models.Employee>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Index";
+
+    // 1. Get the RoleId of the CURRENT LOGGED-IN USER (The Viewer)
+    var viewerRoleClaim = User.FindFirst("RoleId")?.Value;
+    int viewerRole = !string.IsNullOrEmpty(viewerRoleClaim) ? int.Parse(viewerRoleClaim) : 0;
+}
+
+<h1>Employee Directory</h1>
+
+@* 2. Hide "Create New" from everyone except Role 1 *@
+@if (viewerRole == 1)
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Create New</a>
+    </p>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.FirstName)</th>
+            <th>@Html.DisplayNameFor(model => model.LastName)</th>
+            <th>@Html.DisplayNameFor(model => model.Email)</th>
+            <th>@Html.DisplayNameFor(model => model.Grade)</th>
+            <th>@Html.DisplayNameFor(model => model.IsActive)</th>
+            <th>Manager</th>
+            <th>@Html.DisplayNameFor(model => model.Role)</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            // 3. Row Visibility Logic (Who can see which rows)
+            bool canSeeRow = false;
+            if (viewerRole == 1) { canSeeRow = true; }
+            else if (viewerRole == 2 && (item.RoleId == 2 || item.RoleId == 3)) { canSeeRow = true; }
+            else if (viewerRole == 3 && item.RoleId == 3) { canSeeRow = true; }
+
+            if (canSeeRow)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.FirstName)</td>
+                    <td>@Html.DisplayFor(modelItem => item.LastName)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Grade)</td>
+                    <td>@(item.IsActive)</td>
+                    <td>
+                        @if (item.Manager != null)
+                        {
+                            @($"{item.Manager.FirstName} {item.Manager.LastName}")
+                        }
+                        else
+                        {
+                            <strong>Admin</strong>
+                        }
+                    </td>
+                    <td>@Html.DisplayFor(modelItem => item.Role.RoleName)</td>
+                    <td>
+                        @* 4. Action Link Visibility Logic *@
+                        @if (viewerRole == 1)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.EmployeeId">Edit</a> @:|
+                            <a asp-action="Details" asp-route-id="@item.EmployeeId">Details</a> @:|
+                            <a asp-action="Delete" asp-route-id="@item.EmployeeId">Delete</a>
+                        }
+                        else
+                        {
+                            @* Role 2 and 3 can only see Details *@
+                            <a asp-action="Details" asp-route-id="@item.EmployeeId">Details</a>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
